@@ -1,9 +1,6 @@
 # Local environment
 .venv/
 
-# Unmodified upstream checkout: https://github.com/vnpy/vnpy
-vnpy/
-
 # Python
 __pycache__/
 *.py[cod]
