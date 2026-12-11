@@ -1,0 +1,14 @@
+# Local environment
+.venv/
+
+# Unmodified upstream checkout: https://github.com/vnpy/vnpy
+vnpy/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Secrets and local runtime
+examples/feishu.json
+examples/.alert_state.json
+examples/.518880_alert_state.json
