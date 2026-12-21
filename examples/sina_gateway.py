@@ -52,6 +52,9 @@ class SinaGateway(BaseGateway):
         """Load ETF contracts and start the quote thread. Returns immediately."""
         if not self.load():
             return
+        override = setting.get("poll_seconds") if isinstance(setting, dict) else None
+        if isinstance(override, int) and not isinstance(override, bool) and override > 0:
+            self.poll_seconds = override
         self._stop.clear()
         self._thread = threading.Thread(target=self._run, name="sina-gateway", daemon=False)
         self._thread.start()
@@ -253,7 +256,7 @@ class SinaGateway(BaseGateway):
         if last_price is None or last_price <= 0:
             self.write_log(f"{sina_symbol} 新浪最新价无效")
             return None
-        return TickData(
+        tick = TickData(
             symbol=symbol,
             exchange=exchange,
             datetime=_quote_datetime(fields),
@@ -271,6 +274,8 @@ class SinaGateway(BaseGateway):
             ask_volume_1=_field_float(fields, 22) or 0,
             gateway_name=self.gateway_name,
         )
+        tick.extra = {"quote_time_ok": _quote_time_ok(fields)}
+        return tick
 
 
 def _field_float(fields: list[str], index: int) -> float | None:
@@ -283,17 +288,28 @@ def _field_float(fields: list[str], index: int) -> float | None:
         return None
 
 
+def _quote_time_ok(fields: list[str]) -> bool:
+    """True only when Sina included a parseable quote date and time."""
+    if len(fields) <= 31 or not fields[30].strip() or not fields[31].strip():
+        return False
+    try:
+        datetime.strptime(
+            f"{fields[30].strip()} {fields[31].strip()}",
+            "%Y-%m-%d %H:%M:%S",
+        )
+    except ValueError:
+        return False
+    return True
+
+
 def _quote_datetime(fields: list[str]) -> datetime:
     """Use the quote date and time when Sina provides them."""
-    if len(fields) > 31 and fields[30].strip() and fields[31].strip():
-        try:
-            moment = datetime.strptime(
-                f"{fields[30].strip()} {fields[31].strip()}",
-                "%Y-%m-%d %H:%M:%S",
-            )
-            return moment.replace(tzinfo=CHINA_TZ)
-        except ValueError:
-            pass
+    if _quote_time_ok(fields):
+        moment = datetime.strptime(
+            f"{fields[30].strip()} {fields[31].strip()}",
+            "%Y-%m-%d %H:%M:%S",
+        )
+        return moment.replace(tzinfo=CHINA_TZ)
     return datetime.now(CHINA_TZ)
 
 

@@ -1,0 +1,6 @@
+key,value
+pool_seconds,60
+focus_seconds,5
+batch_size,80
+max_inflight,2
+queue_soft_limit,2000

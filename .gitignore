@@ -9,3 +9,8 @@ __pycache__/
 examples/feishu.json
 examples/.alert_state.json
 examples/.518880_alert_state.json
+examples/.rules7_alert_state.json
+examples/.fig13_rails.json
+examples/.fig13_alert_state.json
+examples/.etf_pool.sqlite
+examples/.etf_pool_rails/
